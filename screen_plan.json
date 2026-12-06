@@ -1,0 +1,87 @@
+{
+  "project_id": "P12",
+  "supported_platforms": [],
+  "screens": [
+    {
+      "screen_id": "SCR-001",
+      "name": "회의실 목록 및 예약",
+      "related_features": [
+        "FEAT-001"
+      ],
+      "elements": [
+        {
+          "type": "text",
+          "label": "회의실 예약",
+          "state": null,
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list",
+          "label": "회의실 목록 (회의실 이름, 수용 인원)",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item",
+          "label": "회의실 이름 / 수용 인원",
+          "state": "default",
+          "action": null,
+          "condition": "목록의 각 회의실마다 반복하여 표시"
+        },
+        {
+          "type": "dropdown",
+          "label": "회의실 선택",
+          "state": null,
+          "action": "예약할 회의실을 선택한다",
+          "condition": "선택 항목은 회의실 목록에 표시된 회의실로 구성"
+        },
+        {
+          "type": "date_picker",
+          "label": "날짜",
+          "state": null,
+          "action": "예약 날짜를 선택한다",
+          "condition": null
+        },
+        {
+          "type": "time_picker",
+          "label": "시작 시각",
+          "state": null,
+          "action": "예약 시작 시각을 선택한다",
+          "condition": null
+        },
+        {
+          "type": "time_picker",
+          "label": "끝 시각",
+          "state": null,
+          "action": "예약 끝 시각을 선택한다",
+          "condition": null
+        },
+        {
+          "type": "button",
+          "label": "예약하기",
+          "state": null,
+          "action": "선택한 회의실, 날짜, 시작 시각, 끝 시각으로 예약을 요청한다",
+          "condition": "회의실, 날짜, 시작 시각, 끝 시각이 모두 선택된 경우에만 활성화"
+        },
+        {
+          "type": "message",
+          "label": "이미 같은 회의실의 같은 시간대에 예약이 있어 예약되지 않았습니다.",
+          "state": "reservation_conflict",
+          "action": null,
+          "condition": "같은 회의실의 같은 시간대에 이미 예약이 있는 경우에만 표시"
+        }
+      ],
+      "states": [
+        "default",
+        "reservation_conflict"
+      ],
+      "next_screens": [],
+      "design_ref": {
+        "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=2-304",
+        "node_id": "2:304"
+      }
+    }
+  ]
+}

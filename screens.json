@@ -1,0 +1,13 @@
+{
+  "screens": [
+    {
+      "id": "SCR-001",
+      "name": "회의실 목록 및 예약",
+      "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=2-304"
+    }
+  ],
+  "check": {
+    "passed": true,
+    "missing": []
+  }
+}
