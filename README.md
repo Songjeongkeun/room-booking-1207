@@ -1,0 +1,55 @@
+# 회의실 예약 서비스
+
+## 프로젝트 개요
+사내 직원이 회의실 목록(이름, 수용 인원)을 보고, 회의실·날짜·시작 시각·끝 시각을 골라 예약하는 웹 서비스입니다.
+같은 회의실의 같은 시간대에 이미 예약이 있으면 예약되지 않고 안내 문구가 보입니다.
+
+## 구현한 기능
+- FEAT-001 회의실 예약 서비스 요구사항
+  - 회의실 목록 보기 (`GET /api/rooms`)
+  - 회의실 예약하기 (`POST /api/reservations`, 겹침 시 409, 필수값 누락 422, 없는 회의실 404)
+  - `/health`, `/version`
+
+## 기술 스택
+- Frontend: React (Vite)
+- Backend: FastAPI (Python), SQLite
+
+## 폴더 구조
+```
+backend/          FastAPI 앱 (main.py), SQLite 저장소 (db.py)
+frontend/         React 화면 (Vite)
+tests/            pytest 테스트
+Dockerfile        다단계 빌드 (화면 빌드 + 서버)
+requirements.txt  Python 패키지
+```
+
+## 설치·실행
+Docker:
+```bash
+docker build -t meeting-room .
+docker run --rm -p 8000:8000 meeting-room
+```
+
+로컬:
+```bash
+pip install -r requirements.txt
+cd frontend && npm install && npm run build && cd ..
+python -m backend.main
+```
+
+접속 주소: http://localhost:8000
+
+## 테스트
+```bash
+python -m pytest
+```
+화면 테스트(참고용, 네트워크 필요): `cd frontend && npm install && npm test`
+
+## 환경변수
+| 이름 | 설명 |
+| --- | --- |
+| DB_PATH | SQLite 파일 경로 (없으면 reservations.db) |
+| GIT_SHA | `/version`이 돌려주는 값 |
+| PORT | 서버 포트 (기본 8000) |
+| STATIC_DIR | React 빌드 결과 경로 (기본 frontend/dist) |
+| REJECT_PAST_RESERVATIONS | true면 지난 일시 예약을 422로 거부 (기본: 허용, 결정 필요) |

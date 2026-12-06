@@ -1,0 +1,96 @@
+/* SCR-001 스타일 (Figma node 2:304 기준 기본 레이아웃) */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  background: #f5f6f8;
+  color: #1f2430;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 20px;
+}
+
+.room-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  background: #fff;
+  border: 1px solid #dde0e6;
+  border-radius: 8px;
+}
+
+.room-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eceef2;
+}
+
+.room-item:last-child {
+  border-bottom: none;
+}
+
+.reservation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reservation-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+select,
+input {
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid #c8ccd4;
+  border-radius: 6px;
+  background: #fff;
+}
+
+button {
+  font-size: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #2f6bff;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #b9c3d8;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+}
+
+.message.conflict,
+.message.error,
+.error {
+  background: #fdecec;
+  color: #b3261e;
+}
+
+.message.result {
+  background: #e8f5ec;
+  color: #1e6b36;
+}
