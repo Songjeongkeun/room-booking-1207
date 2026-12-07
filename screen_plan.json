@@ -18,66 +18,52 @@
         },
         {
           "type": "list",
-          "label": "회의실 목록",
-          "state": null,
+          "label": "회의실 목록 (회의실 이름, 수용 인원)",
+          "state": "default",
           "action": null,
           "condition": null
         },
         {
-          "type": "text",
-          "label": "회의실 이름",
-          "state": null,
-          "action": null,
-          "condition": "회의실 목록의 각 항목에 표시"
-        },
-        {
-          "type": "text",
-          "label": "수용 인원",
-          "state": null,
-          "action": null,
-          "condition": "회의실 목록의 각 항목에 표시"
-        },
-        {
           "type": "select",
           "label": "회의실 선택",
-          "state": null,
-          "action": "예약할 회의실 선택",
-          "condition": "필수 입력"
+          "state": "default",
+          "action": "예약할 회의실을 선택한다",
+          "condition": "필수 입력 항목"
         },
         {
           "type": "date_picker",
           "label": "날짜",
-          "state": null,
-          "action": "예약 날짜 선택",
-          "condition": "필수 입력"
+          "state": "default",
+          "action": "예약 날짜를 선택한다",
+          "condition": "필수 입력 항목"
         },
         {
           "type": "time_picker",
           "label": "시작 시각",
-          "state": null,
-          "action": "예약 시작 시각 선택",
-          "condition": "필수 입력"
+          "state": "default",
+          "action": "예약 시작 시각을 선택한다",
+          "condition": "필수 입력 항목"
         },
         {
           "type": "time_picker",
           "label": "끝 시각",
-          "state": null,
-          "action": "예약 끝 시각 선택",
-          "condition": "필수 입력"
+          "state": "default",
+          "action": "예약 끝 시각을 선택한다",
+          "condition": "필수 입력 항목"
         },
         {
           "type": "button",
           "label": "예약하기",
-          "state": null,
-          "action": "선택한 회의실, 날짜, 시작 시각, 끝 시각으로 예약 요청",
-          "condition": "회의실, 날짜, 시작 시각, 끝 시각이 모두 선택된 경우 활성화"
+          "state": "default",
+          "action": "선택한 회의실, 날짜, 시작 시각, 끝 시각으로 예약을 요청한다",
+          "condition": "회의실, 날짜, 시작 시각, 끝 시각이 모두 선택된 경우에만 활성화"
         },
         {
           "type": "message",
-          "label": "이미 같은 회의실에 해당 시간대 예약이 있어 예약할 수 없습니다.",
+          "label": "이미 같은 회의실의 같은 시간대에 예약이 있어 예약되지 않았습니다.",
           "state": "reservation_conflict",
           "action": null,
-          "condition": "같은 회의실의 같은 시간대에 이미 예약이 있는 경우에만 표시되며, 이 경우 예약은 생성되지 않음"
+          "condition": "같은 회의실의 같은 시간대에 이미 예약이 있는 경우에만 표시"
         }
       ],
       "states": [
@@ -107,40 +93,63 @@
         {
           "type": "text_input",
           "label": "예약자 이름 검색",
-          "state": null,
-          "action": "예약자 이름을 입력하여 예약 목록 검색",
+          "state": "default",
+          "action": "검색할 예약자 이름을 입력한다",
           "condition": null
         },
         {
           "type": "button",
           "label": "검색",
-          "state": null,
-          "action": "입력한 예약자 이름으로 예약 목록 필터링",
+          "state": "default",
+          "action": "입력한 예약자 이름으로 예약 목록을 검색한다",
           "condition": null
         },
         {
           "type": "list",
-          "label": "예약 목록",
-          "state": null,
+          "label": "예약 목록 (예약자 이름, 회의실, 날짜, 시작 시각, 끝 시각)",
+          "state": "default",
           "action": null,
-          "condition": "검색어가 입력된 경우 예약자 이름이 일치하는 예약만 표시"
-        },
-        {
-          "type": "message",
-          "label": "검색 결과가 없습니다.",
-          "state": "no_results",
-          "action": null,
-          "condition": "입력한 예약자 이름에 해당하는 예약이 없는 경우에만 표시"
+          "condition": "검색어를 입력해 검색한 경우 해당 예약자 이름의 예약만 표시"
         }
       ],
       "states": [
-        "default",
-        "no_results"
+        "default"
       ],
       "next_screens": [],
       "design_ref": {
         "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=8-112",
         "node_id": "8:112"
+      }
+    },
+    {
+      "screen_id": "SCR-003",
+      "name": "예약 목록 날짜·시작 시간 정렬",
+      "related_features": [
+        "FEAT-003"
+      ],
+      "elements": [
+        {
+          "type": "text",
+          "label": "예약 목록",
+          "state": null,
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list",
+          "label": "예약 목록 (예약자 이름, 회의실, 날짜, 시작 시각, 끝 시각)",
+          "state": "default",
+          "action": null,
+          "condition": "날짜와 시작 시간 순서로 정렬하여 표시"
+        }
+      ],
+      "states": [
+        "default"
+      ],
+      "next_screens": [],
+      "design_ref": {
+        "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=18-134",
+        "node_id": "18:134"
       }
     }
   ]

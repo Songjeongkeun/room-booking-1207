@@ -9,6 +9,11 @@
       "id": "SCR-002",
       "name": "예약 목록 검색",
       "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=8-112"
+    },
+    {
+      "id": "SCR-003",
+      "name": "예약 목록 날짜·시작 시간 정렬",
+      "figma_url": "https://www.figma.com/design/4NwsakFem1PBuGXnzsTtJa?node-id=18-134"
     }
   ],
   "check": {
