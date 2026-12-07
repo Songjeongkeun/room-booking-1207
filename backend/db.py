@@ -1,7 +1,8 @@
-"""SQLite 저장소: 회의실/예약 테이블, 시드, 겹침 검사 + 저장(단일 트랜잭션)."""
+"""SQLite 저장소: 회의실/예약 테이블, 시드, 겹침 검사 + 저장(단일 트랜잭션), 예약자 이름 조회."""
 import os
 import sqlite3
 from datetime import datetime, timezone
+from typing import Optional
 
 DEFAULT_DB_PATH = "reservations.db"
 
@@ -50,9 +51,14 @@ def init_db() -> None:
                 date TEXT NOT NULL,
                 start_time TEXT NOT NULL,
                 end_time TEXT NOT NULL,
+                booker_name TEXT,
                 created_at TEXT NOT NULL
             )"""
         )
+        # 이전 버전 DB(booker_name 없음) 호환
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(reservation)").fetchall()]
+        if "booker_name" not in cols:
+            conn.execute("ALTER TABLE reservation ADD COLUMN booker_name TEXT")
         count = conn.execute("SELECT COUNT(*) FROM meeting_room").fetchone()[0]
         if count == 0:
             conn.executemany(
@@ -74,11 +80,18 @@ def list_rooms() -> list[dict]:
         conn.close()
 
 
-def create_reservation(room_id: int, date: str, start_time: str, end_time: str) -> dict:
+def create_reservation(
+    room_id: int,
+    date: str,
+    start_time: str,
+    end_time: str,
+    booker_name: Optional[str] = None,
+) -> dict:
     """겹침 검사와 INSERT를 하나의 트랜잭션으로 처리한다.
 
     겹침 판정: 기존.start < 신규.end AND 신규.start < 기존.end (맞닿으면 겹침 아님)
     """
+    booker = (booker_name or "").strip() or None
     conn = connect()
     try:
         conn.execute("BEGIN IMMEDIATE")  # 쓰기 잠금
@@ -99,13 +112,14 @@ def create_reservation(room_id: int, date: str, start_time: str, end_time: str) 
                 raise ReservationConflict()
             cur = conn.execute(
                 """INSERT INTO reservation
-                   (room_id, date, start_time, end_time, created_at)
-                   VALUES (?, ?, ?, ?, ?)""",
+                   (room_id, date, start_time, end_time, booker_name, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
                 (
                     room_id,
                     date,
                     start_time,
                     end_time,
+                    booker,
                     datetime.now(timezone.utc).isoformat(),
                 ),
             )
@@ -122,6 +136,27 @@ def create_reservation(room_id: int, date: str, start_time: str, end_time: str) 
             "start_time": start_time,
             "end_time": end_time,
         }
+    finally:
+        conn.close()
+
+
+def list_reservations(booker_name: Optional[str] = None) -> list[dict]:
+    """예약 목록(읽기 전용). booker_name이 비어 있지 않으면 공백 제거 후 완전 일치만 반환.
+
+    TODO(결정 필요): 부분 일치/대소문자 무시 여부는 미확정. 현재는 완전 일치(대소문자 구분).
+    """
+    name = (booker_name or "").strip()
+    sql = """SELECT r.id, r.room_id, m.name AS room_name, r.date, r.start_time,
+                    r.end_time, r.booker_name
+             FROM reservation r JOIN meeting_room m ON m.id = r.room_id"""
+    params: tuple = ()
+    if name:
+        sql += " WHERE r.booker_name = ?"
+        params = (name,)
+    sql += " ORDER BY r.date, r.start_time, r.id"
+    conn = connect()
+    try:
+        return [dict(r) for r in conn.execute(sql, params).fetchall()]
     finally:
         conn.close()
 
