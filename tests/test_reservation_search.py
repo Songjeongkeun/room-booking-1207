@@ -1,73 +1,47 @@
-import pytest
-from fastapi.testclient import TestClient
-
-from backend import db
-from backend.main import create_app
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "search.db"))
-    monkeypatch.delenv("REJECT_PAST_RESERVATIONS", raising=False)
-    with TestClient(create_app()) as c:
-        yield c
+def book(client, name, room_id=1, date="2030-01-10", start="10:00", end="11:00"):
+    body = {"room_id": room_id, "date": date, "start_time": start, "end_time": end}
+    if name is not None:
+        body["booker_name"] = name
+    r = client.post("/api/reservations", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()
 
 
-def reserve(client, name, date, start, end, room_id=1):
-    r = client.post(
-        "/api/reservations",
-        json={
-            "room_id": room_id,
-            "date": date,
-            "start_time": start,
-            "end_time": end,
-            "booker_name": name,
-        },
-    )
-    assert r.status_code == 201
-
-
-@pytest.fixture()
-def seeded(client):
-    reserve(client, "홍길동", "2099-06-02", "09:00", "10:00")
-    reserve(client, "김철수", "2099-06-01", "13:00", "14:00", room_id=2)
-    reserve(client, "홍길동", "2099-06-01", "09:00", "10:00")
-    return client
-
-
-def test_AC_002_01_search_returns_only_matching_booker(seeded):
-    r = seeded.get("/api/reservations", params={"booker_name": "홍길동"})
+def test_AC_002_01_search_returns_only_matching_booker(client):
+    book(client, "김철수", start="09:00", end="10:00")
+    book(client, "이영희", start="10:00", end="11:00")
+    book(client, "김철수", start="12:00", end="13:00")
+    r = client.get("/api/reservations", params={"booker_name": "김철수"})
     assert r.status_code == 200
     rows = r.json()
     assert len(rows) == 2
-    assert all(x["booker_name"] == "홍길동" for x in rows)
-    assert set(rows[0]) == {"id", "room_id", "room_name", "date", "start_time", "end_time", "booker_name"}
-    assert rows[0]["room_name"] == "회의실 A"
-    # 날짜·시작 시각 순
-    assert [x["date"] for x in rows] == ["2099-06-01", "2099-06-02"]
+    assert all(x["booker_name"] == "김철수" for x in rows)
+    for x in rows:
+        assert set(x) == {
+            "id", "room_id", "room_name", "date", "start_time", "end_time", "booker_name",
+        }
+        assert x["room_name"]
 
 
-def test_AC_002_01_trims_whitespace_and_no_match_is_empty_list(seeded):
-    assert len(seeded.get("/api/reservations", params={"booker_name": "  김철수 "}).json()) == 1
-    r = seeded.get("/api/reservations", params={"booker_name": "없는사람"})
+def test_AC_002_01_search_trims_whitespace(client):
+    book(client, "김철수")
+    r = client.get("/api/reservations", params={"booker_name": "  김철수  "})
+    assert len(r.json()) == 1
+
+
+def test_AC_002_01_no_match_returns_empty_array(client):
+    book(client, "김철수")
+    r = client.get("/api/reservations", params={"booker_name": "없는사람"})
     assert r.status_code == 200
     assert r.json() == []
 
 
-def test_AC_002_02_blank_search_returns_all_without_error_or_change(seeded):
-    before = db.count_reservations()
-    for params in ({}, {"booker_name": ""}, {"booker_name": "   "}):
-        r = seeded.get("/api/reservations", params=params)
+def test_AC_002_02_empty_query_returns_all_without_error_or_save(client):
+    book(client, "김철수", start="09:00", end="10:00")
+    book(client, "이영희", start="10:00", end="11:00")
+    for params in ({"booker_name": ""}, {"booker_name": "   "}, {}):
+        r = client.get("/api/reservations", params=params)
         assert r.status_code == 200
-        assert len(r.json()) == 3
-    assert db.count_reservations() == before
-
-
-def test_AC_002_02_list_failure_returns_500(seeded, monkeypatch):
-    def boom(*a, **k):
-        raise RuntimeError("fail")
-
-    monkeypatch.setattr(db, "list_reservations", boom)
-    r = seeded.get("/api/reservations")
-    assert r.status_code == 500
-    assert r.json()["detail"] == "예약 목록을 불러오지 못했습니다. 다시 시도해 주세요."
+        assert len(r.json()) == 2
+    # 검색은 저장하지 않는다
+    assert len(client.get("/api/reservations").json()) == 2

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import RoomListView, { RoomSelect } from "../components/RoomListView.jsx";
 import { createReservation, getRooms } from "../api.js";
 
-// 화면 계획(SCR-001)의 reservation_conflict 문구
-const CONFLICT_MESSAGE = "이미 같은 회의실에 해당 시간대 예약이 있어 예약할 수 없습니다.";
+// 화면 계획(SCR-001, Figma node 2:304)의 reservation_conflict 문구
+const CONFLICT_MESSAGE = "이미 같은 회의실의 같은 시간대에 예약이 있어 예약되지 않았습니다.";
 const SAVE_FAILED_MESSAGE = "예약을 저장하지 못했습니다. 다시 시도해 주세요.";
 const ROOMS_FAILED_MESSAGE = "회의실 목록을 불러오지 못했습니다.";
 
@@ -33,6 +33,7 @@ export default function ReservationPage() {
     };
   }, []);
 
+  // 회의실, 날짜, 시작 시각, 끝 시각이 모두 선택된 경우에만 활성화
   const canSubmit = Boolean(roomId && date && startTime && endTime) && !submitting;
 
   async function handleSubmit(e) {
@@ -48,7 +49,7 @@ export default function ReservationPage() {
       start_time: startTime,
       end_time: endTime,
     };
-    // TODO(결정 필요): 예약자 이름 입력 경로/필수 여부 미확정. 선택 입력으로 둔다.
+    // TODO(결정 필요): 예약자 이름 입력 경로/필수 여부 미확정(화면 계획에 없음). 선택 입력으로 둔다.
     if (bookerName.trim()) payload.booker_name = bookerName.trim();
     const res = await createReservation(payload);
     if (res.status === 409) {

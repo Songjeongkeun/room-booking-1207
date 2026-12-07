@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
+import ReservationTable from "../components/ReservationTable.jsx";
 import { getReservations } from "../api.js";
 
 const LIST_FAILED_MESSAGE = "예약 목록을 불러오지 못했습니다. 다시 시도해 주세요.";
 const NO_RESULTS_MESSAGE = "검색 결과가 없습니다.";
 
-// SCR-002 예약 목록 검색. 상태: default / no_results
+// SCR-002 예약 목록 검색 (Figma node 8:112). 상태: default / no_results
 export default function ReservationSearchPage() {
   const [query, setQuery] = useState("");
   const [reservations, setReservations] = useState([]);
@@ -59,23 +60,7 @@ export default function ReservationSearchPage() {
           {NO_RESULTS_MESSAGE}
         </p>
       ) : (
-        <ul className="reservation-list" aria-label="예약 목록">
-          {reservations.map((r) => (
-            <li key={r.id} className="reservation-item">
-              <span className="reservation-room">{r.room_name}</span>
-              {" / "}
-              <span className="reservation-when">
-                {r.date} {r.start_time} ~ {r.end_time}
-              </span>
-              {r.booker_name ? (
-                <>
-                  {" / "}
-                  <span className="reservation-booker">{r.booker_name}</span>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <ReservationTable reservations={reservations} />
       )}
     </section>
   );
