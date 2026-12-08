@@ -1,0 +1,179 @@
+/* SCR-001(Figma node 2:304), SCR-002(8:112), SCR-003(18:134) 기본 레이아웃 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  background: #f5f6f8;
+  color: #1f2430;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 20px 0;
+}
+
+.tabs .tab {
+  flex: 1;
+  background: #e3e6ed;
+  color: #1f2430;
+  padding: 10px;
+  font-size: 14px;
+}
+
+.tabs .tab.active {
+  background: #2f6bff;
+  color: #fff;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+.page.wide {
+  max-width: 720px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 20px;
+}
+
+.room-list,
+.reservation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  background: #fff;
+  border: 1px solid #dde0e6;
+  border-radius: 8px;
+}
+
+.room-list:empty,
+.reservation-list:empty {
+  display: none;
+}
+
+.room-item,
+.reservation-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eceef2;
+}
+
+.room-item:last-child,
+.reservation-item:last-child {
+  border-bottom: none;
+}
+
+.reservation-form,
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reservation-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+select,
+input {
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid #c8ccd4;
+  border-radius: 6px;
+  background: #fff;
+}
+
+button {
+  font-size: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #2f6bff;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #b9c3d8;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+}
+
+.message.conflict,
+.message.error,
+.error {
+  background: #fdecec;
+  color: #b3261e;
+}
+
+.message.result {
+  background: #e8f5ec;
+  color: #1e6b36;
+}
+
+/* SCR-002 검색 화면 */
+.search-form {
+  flex-direction: row;
+  margin-bottom: 16px;
+}
+
+.search-form input {
+  flex: 1;
+}
+
+.search-form button {
+  padding: 10px 18px;
+}
+
+.message.no-results {
+  background: #fff;
+  border: 1px solid #dde0e6;
+  color: #5b6272;
+  text-align: center;
+}
+
+/* SCR-002/003 예약 목록 표 */
+.reservation-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #dde0e6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.reservation-table th,
+.reservation-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #eceef2;
+  font-size: 14px;
+}
+
+.reservation-table th {
+  background: #eef1f6;
+  font-weight: 600;
+}
+
+.reservation-table tbody tr:last-child td {
+  border-bottom: none;
+}
