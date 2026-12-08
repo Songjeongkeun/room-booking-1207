@@ -1,6 +1,6 @@
 import React from "react";
 
-// 회의실 목록: 각 회의실마다 '회의실 이름 / 수용 인원'을 반복 표시
+// SCR-001 회의실 목록 (Figma node 2:304): 각 회의실마다 '회의실 이름 / 수용 인원'을 반복 표시
 export default function RoomListView({ rooms }) {
   return (
     <ul className="room-list" aria-label="회의실 목록">

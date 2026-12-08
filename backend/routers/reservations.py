@@ -1,42 +1,43 @@
-"""예약 생성(FEAT-001), 예약 목록 조회·예약자 이름 검색(FEAT-002) API."""
+"""예약 생성(FEAT-001/004), 예약 목록 조회·예약자 이름 검색(FEAT-002)·정렬(FEAT-003) API."""
 import os
-import re
 from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 
 from .. import db
+from ..schemas import (
+    MSG_CONFLICT,
+    MSG_END_BEFORE_START,
+    MSG_LIST_FAILED,
+    MSG_NAME_REQUIRED,
+    MSG_PAST,
+    MSG_REQUIRED,
+    MSG_ROOM_NOT_FOUND,
+    MSG_SAVE_FAILED,
+    ReservationIn,
+)
 
 router = APIRouter()
 
-MSG_CONFLICT = "이미 같은 회의실의 같은 시간대에 예약이 있어 예약되지 않았습니다."
-MSG_REQUIRED = "필수 항목을 모두 입력해 주세요."
-MSG_ROOM_NOT_FOUND = "존재하지 않는 회의실입니다."
-MSG_SAVE_FAILED = "예약을 저장하지 못했습니다. 다시 시도해 주세요."
-MSG_LIST_FAILED = "예약 목록을 불러오지 못했습니다. 다시 시도해 주세요."
-# TODO(결정 필요): 아래 두 문구는 기술 명세에 정의되지 않아 임시 문구를 사용함
-MSG_END_BEFORE_START = "끝 시각은 시작 시각보다 늦어야 합니다."
-MSG_PAST = "지난 일시에는 예약할 수 없습니다."
+# main에서 import하는 이름(하위 호환)
+__all__ = ["router", "MSG_REQUIRED"]
 
-TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+def _env_true(name: str) -> bool:
+    return os.environ.get(name, "false").lower() in ("1", "true", "yes")
 
 
 def reject_past_enabled() -> bool:
     # TODO(결정 필요): 지난 일시 예약 허용 여부. 명세 제안은 '거부(422)'이나 미확정이므로
-    # 환경변수 REJECT_PAST_RESERVATIONS=true 로 켤 수 있게 두고 기본값은 허용.
-    return os.environ.get("REJECT_PAST_RESERVATIONS", "false").lower() in ("1", "true", "yes")
+    # REJECT_PAST_RESERVATIONS=true 로 켤 수 있게 두고 기본값은 허용.
+    return _env_true("REJECT_PAST_RESERVATIONS")
 
 
-class ReservationIn(BaseModel):
-    room_id: Optional[int] = None
-    date: Optional[str] = None
-    start_time: Optional[str] = None
-    end_time: Optional[str] = None
-    # 선택 항목: 입력 경로·필수 여부는 미확정(TODO(결정 필요))
-    booker_name: Optional[str] = None
+def require_booker_name() -> bool:
+    # TODO(결정 필요): 예약자 이름 필수 여부. REQUIRE_BOOKER_NAME=true 면 누락도 422.
+    return _env_true("REQUIRE_BOOKER_NAME")
 
 
 def error(status: int, message: str) -> JSONResponse:
@@ -45,34 +46,31 @@ def error(status: int, message: str) -> JSONResponse:
 
 @router.post("/api/reservations", status_code=201)
 def post_reservation(body: ReservationIn):
-    date = (body.date or "").strip()
-    start = (body.start_time or "").strip()
-    end = (body.end_time or "").strip()
-    if body.room_id is None or not date or not start or not end:
-        return error(422, MSG_REQUIRED)
-    try:
-        datetime.strptime(date, "%Y-%m-%d")
-    except ValueError:
-        return error(422, MSG_REQUIRED)
-    if not TIME_RE.match(start) or not TIME_RE.match(end):
-        return error(422, MSG_REQUIRED)
-    if end <= start:
+    if body.booker_name is None and require_booker_name():
+        return error(422, MSG_NAME_REQUIRED)
+    # TODO(결정 필요): 끝 시각 <= 시작 시각은 제안대로 422로 거부
+    if body.end_time <= body.start_time:
         return error(422, MSG_END_BEFORE_START)
     if reject_past_enabled():
-        if datetime.strptime(f"{date} {start}", "%Y-%m-%d %H:%M") < datetime.now():
+        start_dt = datetime.strptime(f"{body.date} {body.start_time}", "%Y-%m-%d %H:%M")
+        if start_dt < datetime.now():
             return error(422, MSG_PAST)
     try:
-        return db.create_reservation(body.room_id, date, start, end, body.booker_name)
+        saved = db.create_reservation(
+            body.room_id, body.date, body.start_time, body.end_time, body.booker_name
+        )
     except db.RoomNotFound:
         return error(404, MSG_ROOM_NOT_FOUND)
     except db.ReservationConflict:
         return error(409, MSG_CONFLICT)
     except Exception:
         return error(500, MSG_SAVE_FAILED)
+    return JSONResponse(status_code=201, content=saved)
 
 
 @router.get("/api/reservations")
 def get_reservations(booker_name: Optional[str] = None):
+    """booker_name이 비어 있거나 없으면 전체 목록. 항상 날짜→시작 시각 오름차순."""
     try:
         return db.list_reservations(booker_name)
     except Exception:

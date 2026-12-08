@@ -11,13 +11,14 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app/ ./app/
+COPY backend/ ./backend/
 COPY --from=frontend-build /frontend/dist ./frontend/dist
 
 ARG GIT_SHA=unknown
 ENV GIT_SHA=${GIT_SHA}
 ENV DB_PATH=/app/data/reservations.db
+ENV STATIC_DIR=/app/frontend/dist
 RUN mkdir -p /app/data
 
 EXPOSE 8000
-CMD ["python", "-m", "app.main"]
+CMD ["python", "-m", "backend.main"]

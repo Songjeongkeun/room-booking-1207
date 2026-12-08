@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import db
 from .routers import reservations, rooms
+from .schemas import MSG_NAME_REQUIRED, MSG_REQUIRED, NAME_BLANK_MARKER
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_STATIC_DIR = ROOT_DIR / "frontend" / "dist"
@@ -25,7 +26,11 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=422, content={"detail": reservations.MSG_REQUIRED})
+        # 예약자 이름이 공백만이면 이름 안내, 그 밖의 누락·형식 오류는 필수 항목 안내(저장하지 않음)
+        for err in exc.errors():
+            if "booker_name" in err.get("loc", ()) and NAME_BLANK_MARKER in str(err.get("msg", "")):
+                return JSONResponse(status_code=422, content={"detail": MSG_NAME_REQUIRED})
+        return JSONResponse(status_code=422, content={"detail": MSG_REQUIRED})
 
     @app.get("/health")
     def health():
@@ -76,5 +81,5 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("PORT", "8000"))
-    print(f"서버 시작: http://localhost:{port}")
+    print(f"서버 시작: http://localhost:{port}", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=port)

@@ -1,4 +1,4 @@
-"""SQLite 저장소: 회의실/예약 테이블, 시드, 겹침 검사 + 저장(단일 트랜잭션), 예약자 이름 조회."""
+"""SQLite 저장소: 회의실/예약 테이블, 시드, 겹침 검사 + 저장(단일 트랜잭션), 예약 목록 조회·검색·정렬."""
 import os
 import sqlite3
 from datetime import datetime, timezone
@@ -59,6 +59,10 @@ def init_db() -> None:
         cols = [r["name"] for r in conn.execute("PRAGMA table_info(reservation)").fetchall()]
         if "booker_name" not in cols:
             conn.execute("ALTER TABLE reservation ADD COLUMN booker_name TEXT")
+        # 날짜·시작 시각 정렬 조회용 인덱스
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_reservation_date_start ON reservation (date, start_time)"
+        )
         count = conn.execute("SELECT COUNT(*) FROM meeting_room").fetchone()[0]
         if count == 0:
             conn.executemany(
@@ -90,6 +94,7 @@ def create_reservation(
     """겹침 검사와 INSERT를 하나의 트랜잭션으로 처리한다.
 
     겹침 판정: 기존.start < 신규.end AND 신규.start < 기존.end (맞닿으면 겹침 아님)
+    예약자 이름은 앞뒤 공백을 제거한 값으로 저장한다.
     """
     booker = (booker_name or "").strip() or None
     conn = connect()
@@ -135,13 +140,17 @@ def create_reservation(
             "date": date,
             "start_time": start_time,
             "end_time": end_time,
+            "booker_name": booker,
         }
     finally:
         conn.close()
 
 
 def list_reservations(booker_name: Optional[str] = None) -> list[dict]:
-    """예약 목록(읽기 전용). booker_name이 비어 있지 않으면 공백 제거 후 완전 일치만 반환.
+    """예약 목록(읽기 전용).
+
+    - booker_name이 비어 있지 않으면 앞뒤 공백 제거 후 예약자 이름이 완전 일치하는 예약만 반환
+    - 항상 date, start_time 오름차순(동순위는 end_time, id)으로 정렬
 
     TODO(결정 필요): 부분 일치/대소문자 무시 여부는 미확정. 현재는 완전 일치(대소문자 구분).
     """
@@ -153,7 +162,7 @@ def list_reservations(booker_name: Optional[str] = None) -> list[dict]:
     if name:
         sql += " WHERE r.booker_name = ?"
         params = (name,)
-    sql += " ORDER BY r.date, r.start_time, r.id"
+    sql += " ORDER BY r.date, r.start_time, r.end_time, r.id"
     conn = connect()
     try:
         return [dict(r) for r in conn.execute(sql, params).fetchall()]
