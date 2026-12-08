@@ -1,0 +1,148 @@
+{
+  "planning": {
+    "overview": {
+      "project_name": null,
+      "summary": "회의실 예약 서비스 요구사항\n\n1. 회의실 목록 보기\n사내 직원은 회의실 목록(이름, 수용 인원)을 볼 수 있다.\n\n2. 회의실 예약하기\n직원은 회의실과 날짜, 시작 시각, 끝 시각을 골라 예약한다. 같은 회의실의 같은 시간대에 이미 예약이 있으면 예약되지 않고 안내가 보인다."
+    },
+    "user_problem": {
+      "target_users": [
+        "사내 직원"
+      ]
+    },
+    "goals": {
+      "success_criteria": [
+        "회의실 예약 서비스 요구사항을(를) 쓸 수 있다.",
+        "예약 목록에서 예약자 이름으로 검색할 수 있…을(를) 쓸 수 있다.",
+        "예약 목록을 날짜와 시작 시간 순서로 정렬해…을(를) 쓸 수 있다.",
+        "예약자 이름에 공백만 입력하면 예약 버튼이…을(를) 쓸 수 있다."
+      ]
+    },
+    "release_scope": {
+      "features": [
+        {
+          "id": "FEAT-001",
+          "name": "회의실 예약 서비스 요구사항",
+          "behavior_and_value": "회의실 예약 서비스 요구사항\n\n1. 회의실 목록 보기\n사내 직원은 회의실 목록(이름, 수용 인원)을 볼 수 있다.\n\n2. 회의실 예약하기\n직원은 회의실과 날짜, 시작 시각, 끝 시각을 골라 예약한다. 같은 회의실의 같은 시간대에 이미 예약이 있으면 예약되지 않고 안내가 보인다.",
+          "priority": "필수",
+          "included_in_release": true,
+          "_source": "msg-51"
+        },
+        {
+          "id": "FEAT-002",
+          "name": "예약 목록에서 예약자 이름으로 검색할 수 있…",
+          "behavior_and_value": "예약 목록에서 예약자 이름으로 검색할 수 있게 해 주세요.",
+          "priority": "필수",
+          "included_in_release": true,
+          "_source": "msg-55"
+        },
+        {
+          "id": "FEAT-003",
+          "name": "예약 목록을 날짜와 시작 시간 순서로 정렬해…",
+          "behavior_and_value": "예약 목록을 날짜와 시작 시간 순서로 정렬해 주세요.",
+          "priority": "필수",
+          "included_in_release": true,
+          "_source": "msg-57"
+        },
+        {
+          "id": "FEAT-004",
+          "name": "예약자 이름에 공백만 입력하면 예약 버튼이…",
+          "behavior_and_value": "예약자 이름에 공백만 입력하면 예약 버튼이 눌리지 않고, \"이름을 입력해 주세요\" 안내가 보이게 해 주세요.",
+          "priority": "필수",
+          "included_in_release": true,
+          "_source": "msg-59"
+        }
+      ],
+      "out_of_scope": [],
+      "project_type": "web_app",
+      "container_supported": true,
+      "tech_stack": [
+        {
+          "area": "frontend",
+          "choice": "React",
+          "reason": "브라우저 화면이 필요하다.",
+          "origin": "제안"
+        },
+        {
+          "area": "backend",
+          "choice": "FastAPI",
+          "reason": "API가 단순하다.",
+          "origin": "제안"
+        }
+      ]
+    },
+    "user_experience": {
+      "screens": [
+        {
+          "id": "SCR-001",
+          "screen_id": "SCR-001",
+          "name": "회의실 예약 서비스 요구사항",
+          "screen_or_step": "회의실 예약 서비스 요구사항",
+          "displayed_information": "회의실 예약 서비스 요구사항\n\n1. 회의실 목록 보기\n사내 직원은 회의실 목록(이름, 수용 인원)을 볼 수 있다.\n\n2. 회의실 예약하기\n직원은 회의실과 날짜, 시작 시각, 끝 시각을 골라 예약한다. 같은 회의실의 같은 시간대에 이미 예약이 있으면 예약되지 않고 안내가 보인다.",
+          "related_features": [
+            "FEAT-001"
+          ]
+        },
+        {
+          "id": "SCR-002",
+          "screen_id": "SCR-002",
+          "name": "예약 목록에서 예약자 이름으로 검색할 수 있…",
+          "screen_or_step": "예약 목록에서 예약자 이름으로 검색할 수 있…",
+          "displayed_information": "예약 목록에서 예약자 이름으로 검색할 수 있게 해 주세요.",
+          "related_features": [
+            "FEAT-002"
+          ]
+        },
+        {
+          "id": "SCR-003",
+          "screen_id": "SCR-003",
+          "name": "예약 목록을 날짜와 시작 시간 순서로 정렬해…",
+          "screen_or_step": "예약 목록을 날짜와 시작 시간 순서로 정렬해…",
+          "displayed_information": "예약 목록을 날짜와 시작 시간 순서로 정렬해 주세요.",
+          "related_features": [
+            "FEAT-003"
+          ]
+        },
+        {
+          "id": "SCR-004",
+          "screen_id": "SCR-004",
+          "name": "예약자 이름에 공백만 입력하면 예약 버튼이…",
+          "screen_or_step": "예약자 이름에 공백만 입력하면 예약 버튼이…",
+          "displayed_information": "예약자 이름에 공백만 입력하면 예약 버튼이 눌리지 않고, \"이름을 입력해 주세요\" 안내가 보이게 해 주세요.",
+          "related_features": [
+            "FEAT-004"
+          ]
+        }
+      ]
+    },
+    "policies": {
+      "eligibility_and_permissions": null,
+      "behavior_and_state_changes": null,
+      "exceptions": []
+    },
+    "data_rules": {},
+    "release_plan": {}
+  },
+  "evidence": [
+    {
+      "field_path": "release_scope.features[0].behavior",
+      "message_id": 51,
+      "quote": "회의실 예약 서비스 요구사항\n\n1. 회의실 목록 보기\n사내 직원은 회의실 목록(이름, 수용 인원)을 볼 수 "
+    },
+    {
+      "field_path": "release_scope.features[1].behavior",
+      "message_id": 55,
+      "quote": "예약 목록에서 예약자 이름으로 검색할 수 있게 해 주세요."
+    },
+    {
+      "field_path": "release_scope.features[2].behavior",
+      "message_id": 57,
+      "quote": "예약 목록을 날짜와 시작 시간 순서로 정렬해 주세요."
+    },
+    {
+      "field_path": "release_scope.features[3].behavior",
+      "message_id": 59,
+      "quote": "예약자 이름에 공백만 입력하면 예약 버튼이 눌리지 않고, \"이름을 입력해 주세요\" 안내가 보이게 해 주세요."
+    }
+  ],
+  "questions": []
+}
