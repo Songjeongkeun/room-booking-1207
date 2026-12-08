@@ -1,0 +1,76 @@
+{
+  "criteria": [
+    {
+      "id": "AC-001-01",
+      "feature_id": "FEAT-001",
+      "kind": "정상",
+      "condition": "회의실 예약 서비스 요구사항을(를) 하면 결과가 저장되고 화면에 보인다.",
+      "source": "release_scope.features[0].behavior",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-001-02",
+      "feature_id": "FEAT-001",
+      "kind": "실패",
+      "condition": "필수 입력을 비우고 저장하면 저장되지 않고 안내가 보인다.",
+      "source": "release_scope.features[0]",
+      "origin": "추론",
+      "required": false
+    },
+    {
+      "id": "AC-002-01",
+      "feature_id": "FEAT-002",
+      "kind": "정상",
+      "condition": "예약 목록에서 예약자 이름으로 검색할 수 있…을(를) 하면 결과가 저장되고 화면에 보인다.",
+      "source": "release_scope.features[1].behavior",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-002-02",
+      "feature_id": "FEAT-002",
+      "kind": "실패",
+      "condition": "필수 입력을 비우고 저장하면 저장되지 않고 안내가 보인다.",
+      "source": "release_scope.features[1]",
+      "origin": "추론",
+      "required": false
+    },
+    {
+      "id": "AC-003-01",
+      "feature_id": "FEAT-003",
+      "kind": "정상",
+      "condition": "예약 목록을 날짜와 시작 시간 순서로 정렬해…을(를) 하면 결과가 저장되고 화면에 보인다.",
+      "source": "release_scope.features[2].behavior",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-003-02",
+      "feature_id": "FEAT-003",
+      "kind": "실패",
+      "condition": "필수 입력을 비우고 저장하면 저장되지 않고 안내가 보인다.",
+      "source": "release_scope.features[2]",
+      "origin": "추론",
+      "required": false
+    },
+    {
+      "id": "AC-004-01",
+      "feature_id": "FEAT-004",
+      "kind": "정상",
+      "condition": "예약자 이름에 공백만 입력하면 예약 버튼이…을(를) 하면 결과가 저장되고 화면에 보인다.",
+      "source": "release_scope.features[3].behavior",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-004-02",
+      "feature_id": "FEAT-004",
+      "kind": "실패",
+      "condition": "필수 입력을 비우고 저장하면 저장되지 않고 안내가 보인다.",
+      "source": "release_scope.features[3]",
+      "origin": "추론",
+      "required": false
+    }
+  ]
+}
